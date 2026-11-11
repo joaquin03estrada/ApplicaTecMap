@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../viewmodels/NewsViewModel.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'NewsDetail.dart';
 
 class News extends StatefulWidget {
@@ -13,10 +13,6 @@ class News extends StatefulWidget {
 
 class _NewsState extends State<News> {
   final TextEditingController _searchController = TextEditingController();
-
-  Future<void> _refreshNews() async {
-    await context.read<NewsViewModel>().fetchNews(_searchController.text);
-  }
 
   @override
   void dispose() {
@@ -39,17 +35,46 @@ class _NewsState extends State<News> {
               Expanded(
                 child: Consumer<NewsViewModel>(
                   builder: (context, viewModel, child) {
-                    if (viewModel.isLoading && viewModel.newList.isEmpty) {
+                    if (viewModel.isLoading) {
                       return const Center(
                         child: CircularProgressIndicator(color: Colors.white),
                       );
                     }
 
-                    return RefreshIndicator(
-                      color: const Color(0xFF1A365D),
-                      backgroundColor: Colors.white,
-                      onRefresh: _refreshNews,
-                      child: _buildNewsList(context, viewModel),
+                    if (viewModel.errorMessage.isNotEmpty) {
+                      return Center(
+                        child: Text(
+                          viewModel.errorMessage,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                    }
+
+                    if (viewModel.newList.isEmpty) {
+                      return const Center(
+                        child: Text(
+                          'No hay noticias disponibles en este momento.',
+                          style: TextStyle(color: Colors.white, fontSize: 16),
+                        ),
+                      );
+                    }
+
+                    return ListView.builder(
+                      itemCount: viewModel.newList.length,
+                      itemBuilder: (context, index) {
+                        final newsItem = viewModel.newList[index];
+
+                        return _buildNewsCard(
+                          context: context,
+                          title: newsItem.title,
+                          imageUrl: newsItem.imageUrl,
+                          content: newsItem.content,
+                        );
+                      },
                     );
                   },
                 ),
@@ -58,65 +83,6 @@ class _NewsState extends State<News> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildNewsList(BuildContext context, NewsViewModel viewModel) {
-    if (viewModel.errorMessage.isNotEmpty) {
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          SizedBox(
-            height: MediaQuery.sizeOf(context).height * 0.6,
-            child: Center(
-              child: Text(
-                viewModel.errorMessage,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
-    if (viewModel.newList.isEmpty) {
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          SizedBox(
-            height: MediaQuery.sizeOf(context).height * 0.6,
-            child: const Center(
-              child: Text(
-                'No hay noticias disponibles en este momento.',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
-    return ListView.builder(
-      physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: viewModel.newList.length,
-      itemBuilder: (context, index) {
-        final newsItem = viewModel.newList[index];
-
-        return _buildNewsCard(
-          context: context,
-          title: newsItem.title,
-          imageUrl: newsItem.imageUrl,
-          content: newsItem.content,
-        );
-      },
     );
   }
 
@@ -161,11 +127,8 @@ class _NewsState extends State<News> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => NewsDetail(
-              title: title,
-              imageUrl: imageUrl,
-              content: content,
-            ),
+            builder: (context) =>
+                NewsDetail(title: title, imageUrl: imageUrl, content: content),
           ),
         );
       },
@@ -179,11 +142,17 @@ class _NewsState extends State<News> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Image.network(
-              imageUrl,
+            CachedNetworkImage(
+              imageUrl: imageUrl,
               height: 180,
+              width: double.infinity,
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => Container(
+              placeholder: (context, url) => Container(
+                height: 180,
+                color: Colors.grey[200],
+                child: const Center(child: CircularProgressIndicator()),
+              ),
+              errorWidget: (context, url, error) => Container(
                 height: 180,
                 color: Colors.grey[300],
                 child: const Icon(

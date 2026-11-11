@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class NewsDetail extends StatelessWidget {
   final String title;
@@ -36,7 +37,9 @@ class NewsDetail extends StatelessWidget {
 
   Future<void> _openUrl(String? url) async {
     if (url == null) return;
+
     final Uri uri = Uri.parse(url);
+
     try {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (e) {
@@ -63,12 +66,19 @@ class NewsDetail extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Image.network(
-                imageUrl,
+              CachedNetworkImage(
+                imageUrl: imageUrl,
                 width: double.infinity,
                 height: 250,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
+                placeholder: (context, url) => Container(
+                  height: 250,
+                  color: Colors.grey[200],
+                  child: const Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                ),
+                errorWidget: (context, url, error) => Container(
                   height: 250,
                   color: Colors.grey[300],
                   child: const Icon(
@@ -101,9 +111,11 @@ class NewsDetail extends StatelessWidget {
                         TagExtension(
                           tagsToExtend: {"img"},
                           builder: (extensionContext) {
-                            final String? imageUrl =
+                            final String? embeddedImageUrl =
                                 extensionContext.attributes['src'];
-                            if (imageUrl == null) {
+
+                            if (embeddedImageUrl == null ||
+                                embeddedImageUrl.isEmpty) {
                               return const SizedBox.shrink();
                             }
 
@@ -115,18 +127,20 @@ class NewsDetail extends StatelessWidget {
                               margin: const EdgeInsets.symmetric(
                                 vertical: 16.0,
                               ),
-                              child: Image.network(
-                                imageUrl,
+                              child: CachedNetworkImage(
+                                imageUrl: embeddedImageUrl,
                                 fit: BoxFit.contain,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Container(
-                                      color: Colors.grey[200],
-                                      padding: const EdgeInsets.all(16),
-                                      child: const Icon(
-                                        Icons.broken_image,
-                                        color: Colors.grey,
-                                      ),
-                                    ),
+                                placeholder: (context, url) => const Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                                errorWidget: (context, url, error) => Container(
+                                  color: Colors.grey[200],
+                                  padding: const EdgeInsets.all(16),
+                                  child: const Icon(
+                                    Icons.broken_image,
+                                    color: Colors.grey,
+                                  ),
+                                ),
                               ),
                             );
                           },
