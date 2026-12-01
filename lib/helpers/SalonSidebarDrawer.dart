@@ -72,12 +72,62 @@ class _SalonSidebarDrawerState extends State<SalonSidebarDrawer> {
         return 'Edificio E';
       case 'EF':
         return 'Edificio F';
+      case 'EG':
+        return 'Edificio G';
+      case 'EH':
+        return 'Edificio H';
+      case 'EI':
+        return 'Edificio I';
+      case 'EJ':
+        return 'Edificio J';
+      case 'EK':
+        return 'Edificio K';
+      case 'EL':
+        return 'Oficinas administrativas';
+      case 'EM':
+        return 'Edificio M';
+      case 'EN':
+        return 'Edificio N';
+      case 'EÑ':
+        return 'Edificio Ñ';
+      case 'EO':
+        return 'Edificio O';
+      case 'EP':
+        return 'Edificio P';
+      case 'EQ':
+        return 'Edificio Q';
+      case 'ER':
+        return 'Edificio R';
+      case 'ES':
+        return 'Edificio S';
+      case 'ET':
+        return 'Edificio T';
+      case 'EU':
+        return 'Edificio U';
+      case 'EV':
+        return 'Edificio V';
+      case 'EW':
+        return 'Edificio W';
+      case 'EX':
+        return 'Almacén';
+      case 'EY':
+        return 'Gimnasio';
+      case 'EZ':
+        return 'Edificio Z';
       case 'CC':
         return 'Centro de Cómputo';
       case 'LA':
-        return 'Laboratorios';
+        return 'Laboratorio de ingenieria industrial';
       case 'BI':
         return 'Biblioteca';
+      case 'CA':
+        return 'Cafetería';
+      case 'UA':
+        return 'Unidad Académica';
+      case 'UP':
+        return 'Unidad de Posgrado';
+      case 'LE':
+        return 'Laboratorio de Electrónica';
       default:
         return 'Otros ($prefijo)';
     }
@@ -252,7 +302,7 @@ class _SalonSidebarDrawerState extends State<SalonSidebarDrawer> {
                       contentPadding: EdgeInsets.only(left: 72, right: 16),
                       dense: true,
                       title: Text(
-                        salon,
+                        salon.split('-').last.trim(),
                         style: TextStyle(fontSize: 14),
                       ),
                       trailing: Icon(
