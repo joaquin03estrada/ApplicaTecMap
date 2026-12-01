@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../viewmodels/NewsViewModel.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'NewsDetail.dart';
 
 class News extends StatefulWidget {
@@ -44,7 +45,10 @@ class _NewsState extends State<News> {
                       return Center(
                         child: Text(
                           viewModel.errorMessage,
-                          style: const TextStyle(color: Colors.white, fontSize: 16),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                       );
@@ -63,6 +67,7 @@ class _NewsState extends State<News> {
                       itemCount: viewModel.newList.length,
                       itemBuilder: (context, index) {
                         final newsItem = viewModel.newList[index];
+
                         return _buildNewsCard(
                           context: context,
                           title: newsItem.title,
@@ -122,11 +127,8 @@ class _NewsState extends State<News> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => NewsDetail(
-              title: title,
-              imageUrl: imageUrl,
-              content: content,
-            ),
+            builder: (context) =>
+                NewsDetail(title: title, imageUrl: imageUrl, content: content),
           ),
         );
       },
@@ -140,14 +142,24 @@ class _NewsState extends State<News> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Image.network(
-              imageUrl,
+            CachedNetworkImage(
+              imageUrl: imageUrl,
               height: 180,
+              width: double.infinity,
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => Container(
+              placeholder: (context, url) => Container(
+                height: 180,
+                color: Colors.grey[200],
+                child: const Center(child: CircularProgressIndicator()),
+              ),
+              errorWidget: (context, url, error) => Container(
                 height: 180,
                 color: Colors.grey[300],
-                child: const Icon(Icons.image_not_supported, size: 50, color: Colors.grey),
+                child: const Icon(
+                  Icons.image_not_supported,
+                  size: 50,
+                  color: Colors.grey,
+                ),
               ),
             ),
             Padding(
