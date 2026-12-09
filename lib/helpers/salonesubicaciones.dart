@@ -123,7 +123,7 @@ final Map<String, LatLng> salonesUbicaciones = {
 
   "EG01": LatLng(24.787344050691495, -107.3975872842104),
   "EG02": LatLng(24.787344050691495, -107.3975872842104),
-  "EG-Actividades extracurriculares": LatLng(24.787344050691495, -107.3975872842104),
+  "EG-Actividades extraescolares": LatLng(24.787344050691495, -107.3975872842104),
   "EG-Servicios Generales": LatLng(24.787344050691495, -107.3975872842104),
 
   "EQSB": LatLng(24.787646002396603, -107.39697037613449),
@@ -229,5 +229,7 @@ final Map<String, LatLng> salonesUbicaciones = {
   "LE-Laboratorio de circuitos impresos": LatLng(24.78571008504439, -107.39653659107255),
   "LE-Laboratorio de electrónica digital": LatLng(24.78571008504439, -107.39653659107255),
   "LE-Laboratorio de redes y dsp's": LatLng(24.78571008504439, -107.39653659107255),
+
+  "CA-Cafeteria": LatLng(24.788580486061164, -107.39754243599512),
 
 };

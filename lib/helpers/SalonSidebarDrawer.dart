@@ -338,7 +338,17 @@ class _SalonSidebarDrawerState extends State<SalonSidebarDrawer> {
       return Icons.menu_book;
     } else if (nombreEdificio.contains('Cafetería')) {
       return Icons.restaurant;
-    } else {
+    } else if (nombreEdificio.contains('Gimnasio')) {
+      return Icons.fitness_center;
+    } else if (nombreEdificio.contains('Almacén')) {
+      return Icons.store;
+    } else if (nombreEdificio.contains('Oficinas administrativas')) {
+      return Icons.account_balance;
+    }else if (nombreEdificio.contains('Unidad Académica')) {
+      return Icons.school;
+    } else if (nombreEdificio.contains('Unidad de Posgrado')) {
+      return Icons.school_outlined;
+    }else {
       return Icons.place;
     }
   }

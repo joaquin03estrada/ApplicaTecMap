@@ -303,6 +303,7 @@ class _MapState extends State<Map> with AutomaticKeepAliveClientMixin {
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
+                              textScaler: TextScaler.noScaling,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -321,8 +322,8 @@ class _MapState extends State<Map> with AutomaticKeepAliveClientMixin {
                   
                 if (widget.markerLocation != null && _estaDentroDelArea(widget.markerLocation!))
                   Marker(
-                    width: 100.0,
-                    height: 80.0,
+                    width: 250.0,
+                    height: 100.0,
                     point: widget.markerLocation!,
                     alignment: Alignment.topCenter,
                     child: Column(
@@ -347,6 +348,7 @@ class _MapState extends State<Map> with AutomaticKeepAliveClientMixin {
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
+                              textScaler: TextScaler.noScaling,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
