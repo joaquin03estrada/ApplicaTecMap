@@ -2,14 +2,18 @@
 import 'dart:convert';
 import 'dart:developer';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/NewsModel.dart';
 
 class NewsService {
-  static const String _apiUrl =
-      'https://culiacan.tecnm.mx/wp-json/wp/v2/posts?_embed';
+  static const String _androidApiUrl =
+      'https://culiacan.tecnm.mx/wp-json/wp/v2/posts';
+
+  static const String _webApiUrl =
+      'https://applicatec-noticias.l21170360.workers.dev/noticias';
 
   static const String _cacheKey = 'applicatec_news_cache_v1';
 
@@ -29,7 +33,7 @@ class NewsService {
     bool forceRefresh = false,
   }) {
     final String search = query.trim();
-    final String requestKey = search.toLowerCase();
+    final String requestKey = '${search.toLowerCase()}:$forceRefresh';
 
     final existingRequest = _pendingRequests[requestKey];
 
@@ -54,10 +58,7 @@ class NewsService {
     required bool forceRefresh,
   }) async {
     final bool isGeneralNews = query.isEmpty;
-
-    final _NewsCache? cache = isGeneralNews
-        ? await _readCache()
-        : null;
+    final _NewsCache? cache = isGeneralNews ? await _readCache() : null;
 
     if (cache != null && !forceRefresh) {
       final Duration age = DateTime.now().difference(cache.savedAt);
@@ -86,17 +87,18 @@ class NewsService {
   }
 
   Future<List<NewsModel>> _fetchRemoteNews(String query) async {
-    String url = _apiUrl;
+    final String baseUrl = kIsWeb ? _webApiUrl : _androidApiUrl;
 
-    if (query.isNotEmpty) {
-      url += '&search=${Uri.encodeComponent(query)}';
-    }
+    final Uri uri = Uri.parse(baseUrl).replace(
+      queryParameters: {
+        if (!kIsWeb) '_embed': '1',
+        if (query.isNotEmpty) 'search': query,
+      },
+    );
 
     final http.Response response = await _client.get(
-      Uri.parse(url),
+      uri,
       headers: {
-        'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
         'Accept': 'application/json',
       },
     ).timeout(_requestTimeout);
