@@ -1,4 +1,5 @@
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -32,19 +33,70 @@ class NewsDetail extends StatelessWidget {
       final pdfMatch = pdfRegex.firstMatch(srcAttribute);
       return pdfMatch?.group(0);
     }
+
     return null;
   }
 
   Future<void> _openUrl(String? url) async {
     if (url == null) return;
 
-    final Uri uri = Uri.parse(url);
+    final Uri? uri = Uri.tryParse(url);
+    if (uri == null) return;
 
     try {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (e) {
       debugPrint('Error al abrir el enlace: $e');
     }
+  }
+
+  Widget _buildNewsImage(
+    String url, {
+    double? width,
+    double? height,
+    BoxFit fit = BoxFit.cover,
+  }) {
+    if (kIsWeb) {
+      return Image.network(
+        url,
+        width: width,
+        height: height,
+        fit: fit,
+        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+        errorBuilder: (context, error, stackTrace) =>
+            _imageError(height: height),
+      );
+    }
+
+    return CachedNetworkImage(
+      imageUrl: url,
+      width: width,
+      height: height,
+      fit: fit,
+      placeholder: (context, imageUrl) => Container(
+        width: width,
+        height: height,
+        color: Colors.grey[200],
+        child: const Center(child: CircularProgressIndicator()),
+      ),
+      errorWidget: (context, imageUrl, error) =>
+          _imageError(height: height),
+    );
+  }
+
+  Widget _imageError({double? height}) {
+    return Container(
+      height: height,
+      color: Colors.grey[300],
+      padding: const EdgeInsets.all(16),
+      child: const Center(
+        child: Icon(
+          Icons.image_not_supported,
+          size: 50,
+          color: Colors.grey,
+        ),
+      ),
+    );
   }
 
   @override
@@ -66,27 +118,10 @@ class NewsDetail extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CachedNetworkImage(
-                imageUrl: imageUrl,
+              _buildNewsImage(
+                imageUrl,
                 width: double.infinity,
                 height: 250,
-                fit: BoxFit.cover,
-                placeholder: (context, url) => Container(
-                  height: 250,
-                  color: Colors.grey[200],
-                  child: const Center(
-                    child: CircularProgressIndicator(),
-                  ),
-                ),
-                errorWidget: (context, url, error) => Container(
-                  height: 250,
-                  color: Colors.grey[300],
-                  child: const Icon(
-                    Icons.image_not_supported,
-                    size: 50,
-                    color: Colors.grey,
-                  ),
-                ),
               ),
               Padding(
                 padding: const EdgeInsets.all(16.0),
@@ -127,20 +162,10 @@ class NewsDetail extends StatelessWidget {
                               margin: const EdgeInsets.symmetric(
                                 vertical: 16.0,
                               ),
-                              child: CachedNetworkImage(
-                                imageUrl: embeddedImageUrl,
+                              child: _buildNewsImage(
+                                embeddedImageUrl,
+                                width: screenWidth,
                                 fit: BoxFit.contain,
-                                placeholder: (context, url) => const Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                                errorWidget: (context, url, error) => Container(
-                                  color: Colors.grey[200],
-                                  padding: const EdgeInsets.all(16),
-                                  child: const Icon(
-                                    Icons.broken_image,
-                                    color: Colors.grey,
-                                  ),
-                                ),
                               ),
                             );
                           },

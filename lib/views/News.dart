@@ -1,7 +1,10 @@
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../viewmodels/NewsViewModel.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+
+import '../viewmodels/NewsViewModel.dart';
 import 'NewsDetail.dart';
 
 class News extends StatefulWidget {
@@ -116,6 +119,44 @@ class _NewsState extends State<News> {
     );
   }
 
+  Widget _buildNewsImage(String imageUrl) {
+    if (kIsWeb) {
+      return Image.network(
+        imageUrl,
+        width: double.infinity,
+        height: 180,
+        fit: BoxFit.cover,
+        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+        errorBuilder: (context, error, stackTrace) => _imageError(),
+      );
+    }
+
+    return CachedNetworkImage(
+      imageUrl: imageUrl,
+      width: double.infinity,
+      height: 180,
+      fit: BoxFit.cover,
+      placeholder: (context, url) => Container(
+        height: 180,
+        color: Colors.grey[200],
+        child: const Center(child: CircularProgressIndicator()),
+      ),
+      errorWidget: (context, url, error) => _imageError(),
+    );
+  }
+
+  Widget _imageError() {
+    return Container(
+      height: 180,
+      color: Colors.grey[300],
+      child: const Icon(
+        Icons.image_not_supported,
+        size: 50,
+        color: Colors.grey,
+      ),
+    );
+  }
+
   Widget _buildNewsCard({
     required BuildContext context,
     required String title,
@@ -127,8 +168,11 @@ class _NewsState extends State<News> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) =>
-                NewsDetail(title: title, imageUrl: imageUrl, content: content),
+            builder: (context) => NewsDetail(
+              title: title,
+              imageUrl: imageUrl,
+              content: content,
+            ),
           ),
         );
       },
@@ -142,26 +186,7 @@ class _NewsState extends State<News> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            CachedNetworkImage(
-              imageUrl: imageUrl,
-              height: 180,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              placeholder: (context, url) => Container(
-                height: 180,
-                color: Colors.grey[200],
-                child: const Center(child: CircularProgressIndicator()),
-              ),
-              errorWidget: (context, url, error) => Container(
-                height: 180,
-                color: Colors.grey[300],
-                child: const Icon(
-                  Icons.image_not_supported,
-                  size: 50,
-                  color: Colors.grey,
-                ),
-              ),
-            ),
+            _buildNewsImage(imageUrl),
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: Text(
